@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KCSE Results Portal - KNEC</title>
+<style>
+    * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI', Roboto, Arial, sans-serif; }
+
+    body {
+        background: linear-gradient(135deg, #eef2f7 0%, #d5e0ec 100%);
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 24px 16px 40px;
+    }
+
+    .container {
+        max-width: 860px;
+        width: 100%;
+        background: #ffffff;
+        border-radius: 18px;
+        box-shadow: 0 18px 40px rgba(15, 42, 68, 0.12);
+        overflow: hidden;
+        border: 1px solid #e2e8f0;
+        margin-bottom: 24px;
+    }
+
+    /* ===== Header ===== */
+    .logo-header {
+        background: linear-gradient(135deg, #1a3a5c 0%, #0f2a44 100%);
+        padding: 26px 20px 22px;
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+    }
+
+    /* Official KNEC logo */
+    .knec-logo {
+        width: 110px;
+        height: 110px;
+        object-fit: contain;
+        background: #ffffff;
+        border-radius: 16px;
+        padding: 5px;
+        border: 3px solid #f7b731;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, .3);
+    }
+
+    /* Fallback badge (shown only if the image fails to load) */
+    .logo-placeholder {
+        width: 72px; height: 72px;
+        background: #ffffff;
+        border-radius: 50%;
+        display: none;
+        flex-direction: column;
+        align-items: center; justify-content: center;
+        font-weight: 800; font-size: 13px;
+        color: #1a3a5c;
+        border: 3px solid #f7b731;
+        box-shadow: 0 4px 12px rgba(0,0,0,.25);
+        line-height: 1.15;
+    }
+
+    .logo-placeholder span { font-size: 9px; font-weight: 500; color:#718096; }
+
+    .logo-header h1 { color:#fff; font-size:17px; font-weight:600; letter-spacing:.4px; }
+    .logo-header p { color:#a9c1d9; font-size:11.5px; letter-spacing:.3px; }
+
+    /* ===== Section titles ===== */
+    .section-title {
+        font-size: 14px;
+        font-weight: 700;
+        color: #1a3a5c;
+        margin-bottom: 14px;
+        display: flex; align-items: center; gap: 8px;
+    }
+
+    .section-title::before {
+        content:''; width:4px; height:15px;
+        background:#f7b731; border-radius:2px;
+    }
+
+    /* ===== Dashboard ===== */
+    .dashboard {
+        padding: 26px 28px 28px;
+        background:#f7fafc;
+        border-bottom:1px solid #e2e8f0;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        gap: 10px;
+        margin-bottom: 26px;
+    }
+
+    .stat-card {
+        background:#fff; border:1px solid #e2e8f0; border-radius:12px;
+        padding: 13px 14px; text-align:center;
+        transition: transform .15s ease, box-shadow .15s ease;
+    }
+
+    .stat-card:hover { transform: translateY(-2px); box-shadow: 0 6px 14px rgba(15,42,68,.08); }
+
+    .stat-card .stat-value { font-size:19px; font-weight:800; color:#1a3a5c; line-height:1.2; }
+    .stat-card .stat-label { font-size:10.5px; color:#718096; margin-top:4px; text-transform:uppercase; letter-spacing:.4px; }
+
+    /* Grade bars */
+    .grade-row { display:flex; align-items:center; gap:10px; margin-bottom:5px; }
+    .grade-label { width:34px; font-size:11.5px; font-weight:700; color:#2d3748; text-align:right; flex-shrink:0; }
+    .grade-bar-wrap { flex:1; background:#edf2f7; border-radius:6px; height:14px; overflow:hidden; }
+    .grade-bar { height:100%; border-radius:6px; transition:width .6s ease; }
+    .grade-percent { width:44px; font-size:11px; color:#718096; flex-shrink:0; }
+
+    /* County table */
+    .county-table {
+        width:100%; border-collapse:collapse; font-size:12.5px;
+        background:#fff; border-radius:10px; overflow:hidden;
+        border:1px solid #e2e8f0; margin-bottom:26px;
+    }
+
+    .county-table th {
+        background:#1a3a5c; color:#fff; padding:9px 12px;
+        text-align:left; font-weight:600; font-size:11.5px; letter-spacing:.3px;
+    }
+
+    .county-table td { padding:8px 12px; border-bottom:1px solid #eef2f7; color:#2d3748; }
+    .county-table tr:last-child td { border-bottom:none; }
+    .county-table tr:nth-child(even) { background:#f7fafc; }
+    .county-table .rank { font-weight:700; color:#1a3a5c; }
+
+    /* Subject grid */
+    .subject-grid {
+        display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr));
+        gap:10px; margin-bottom:26px;
+    }
+
+    .subject-card {
+        background:#fff; border:1px solid #e2e8f0; border-radius:10px;
+        padding:11px 13px;
+    }
+
+    .subject-card .subject-name { font-size:11.5px; font-weight:600; color:#4a5568; margin-bottom:5px; }
+    .subject-card .subject-mean { font-size:17px; font-weight:800; color:#1a3a5c; }
+    .subject-card .subject-trend { font-size:10.5px; margin-top:2px; }
+    .trend-up { color:#38a169; }
+    .trend-down { color:#e53e3e; }
+
+    /* Gender */
+    .gender-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+
+    .gender-card {
+        background:#fff; border:1px solid #e2e8f0; border-radius:12px;
+        padding:15px; text-align:center;
+    }
+
+    .gender-card .gender-label { font-size:11px; font-weight:600; color:#718096; text-transform:uppercase; letter-spacing:.5px; }
+    .gender-card .gender-value { font-size:20px; font-weight:800; color:#1a3a5c; margin:3px 0; }
+    .gender-card .gender-sub { font-size:10.5px; color:#a0aec0; }
+
+    /* ===== CTA ===== */
+    .cta-wrap { padding:30px 28px; text-align:center; background:#fff; }
+
+    .btn-check {
+        padding:15px 46px; background:#f7b731; color:#1a3a5c;
+        border:none; border-radius:12px; font-size:16.5px; font-weight:800;
+        cursor:pointer; letter-spacing:.4px;
+        box-shadow:0 6px 16px rgba(247,183,49,.35);
+        transition: all .2s ease;
+    }
+
+    .btn-check:hover { background:#e6a417; transform:translateY(-2px); box-shadow:0 8px 20px rgba(247,183,49,.45); }
+    .btn-check:active { transform:translateY(0); }
+
+    /* ===== FORM VIEW ===== */
+    .form-view {
+        display:none;
+        padding:30px 28px 34px;
+        background:#fff;
+    }
+
+    .form-view.show { display:block; animation: slideDown .3s ease; }
+
+    @keyframes slideDown {
+        from { opacity:0; transform:translateY(-8px); }
+        to { opacity:1; transform:translateY(0); }
+    }
+
+    .form-title {
+        font-size:15px; font-weight:700; color:#1a3a5c;
+        margin-bottom:18px; display:flex; align-items:center; gap:8px;
+    }
+
+    .form-title::before { content:''; width:4px; height:15px; background:#f7b731; border-radius:2px; }
+
+    .form-group { margin-bottom:18px; }
+
+    label {
+        display:block; font-size:13px; font-weight:600;
+        color:#2d3748; margin-bottom:6px;
+    }
+
+    label .required { color:#e53e3e; margin-left:2px; }
+
+    input[type="text"] {
+        width:100%; padding:13px 15px;
+        font-size:14.5px;
+        border:2px solid #e2e8f0;
+        border-radius:11px;
+        background:#f8fafc;
+        color:#1a202c;
+        transition: all .2s ease;
+    }
+
+    input[type="text"]:focus {
+        outline:none; border-color:#1a3a5c; background:#fff;
+        box-shadow:0 0 0 3px rgba(26,58,92,.1);
+    }
+
+    input[type="text"]::placeholder { color:#a0aec0; font-size:12.5px; }
+
+    .privacy-box {
+        background:#f7fafc; border:1px solid #e2e8f0;
+        border-radius:11px; padding:14px 15px;
+        font-size:11.5px; color:#4a5568; line-height:1.65;
+        margin-bottom:16px;
+    }
+
+    .privacy-box strong { color:#1a3a5c; }
+
+    .checkbox-label {
+        display:flex; align-items:flex-start; gap:9px;
+        font-size:12.5px; color:#2d3748; cursor:pointer;
+        margin-bottom:20px;
+    }
+
+    .checkbox-label input { width:17px; height:17px; margin-top:2px; accent-color:#1a3a5c; flex-shrink:0; }
+
+    .btn-row { display:flex; gap:10px; }
+
+    .btn-primary {
+        flex:1; padding:14px;
+        background:#1a3a5c; color:#fff; border:none;
+        border-radius:11px; font-size:15px; font-weight:700;
+        cursor:pointer; letter-spacing:.3px;
+        transition: all .2s ease;
+    }
+
+    .btn-primary:hover { background:#0f2a44; transform:translateY(-1px); }
+    .btn-primary:disabled { background:#a0aec0; cursor:not-allowed; transform:none; }
+
+    .btn-secondary {
+        padding:14px 22px; background:#edf2f7; color:#4a5568;
+        border:none; border-radius:11px; font-size:13.5px; font-weight:600;
+        cursor:pointer; transition: background .2s ease;
+    }
+
+    .btn-secondary:hover { background:#e2e8f0; }
+
+    /* ===== DIAL VIEW ===== */
+    .dial-view {
+        display:none;
+        padding:34px 28px 36px;
+        background:#fff;
+        text-align:center;
+    }
+
+    .dial-view.show { display:block; animation: fadeIn .35s ease; }
+
+    @keyframes fadeIn {
+        from { opacity:0; transform:translateY(8px); }
+        to { opacity:1; transform:translateY(0); }
+    }
+
+    .dial-icon {
+        width:64px; height:64px;
+        margin:0 auto 16px;
+        border-radius:50%;
+        background:#e6f7ee;
+        border:2px solid #48bb78;
+        display:flex; align-items:center; justify-content:center;
+        font-size:28px;
+    }
+
+    .dial-heading {
+        font-size:17px; font-weight:800;
+        color:#1a3a5c; margin-bottom:10px;
+    }
+
+    .dial-text {
+        font-size:13.5px; color:#4a5568;
+        line-height:1.7; max-width:520px;
+        margin:0 auto 18px;
+    }
+
+    .dial-code-box {
+        background:#0f2a44;
+        color:#f7b731;
+        font-family:'Courier New', monospace;
+        font-size:26px;
+        font-weight:800;
+        letter-spacing:2px;
+        padding:18px 20px;
+        border-radius:14px;
+        margin:0 auto 18px;
+        max-width:360px;
+        box-shadow:0 8px 20px rgba(15,42,68,.25);
+    }
+
+    .dial-actions {
+        display:flex; gap:10px;
+        justify-content:center; flex-wrap:wrap;
+        margin-bottom:8px;
+    }
+
+    .btn-dial {
+        display:inline-flex;
+        align-items:center; justify-content:center;
+        gap:8px;
+        padding:14px 28px;
+        background:#25D366;
+        color:#fff;
+        border:none;
+        border-radius:12px;
+        font-size:14.5px;
+        font-weight:700;
+        text-decoration:none;
+        cursor:pointer;
+        transition: all .2s ease;
+        box-shadow:0 6px 16px rgba(37,211,102,.3);
+    }
+
+    .btn-dial:hover { background:#1ebe5a; transform:translateY(-2px); }
+
+    .btn-copy {
+        padding:14px 22px;
+        background:#edf2f7;
+        color:#2d3748;
+        border:none;
+        border-radius:12px;
+        font-size:13.5px;
+        font-weight:600;
+        cursor:pointer;
+        transition: background .2s ease;
+    }
+
+    .btn-copy:hover { background:#e2e8f0; }
+
+    .dial-note {
+        font-size:11px;
+        color:#718096;
+        margin-top:12px;
+        line-height:1.6;
+    }
+
+    @media (max-width: 560px) {
+        .gender-grid { grid-template-columns:1fr; }
+        .btn-row { flex-direction:column; }
+        .btn-check { width:100%; padding:15px; }
+        .dashboard { padding:22px 18px; }
+        .form-view, .dial-view { padding:24px 18px; }
+        .dial-code-box { font-size:22px; }
+        .knec-logo { width: 90px; height: 90px; }
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Header -->
+    <div class="logo-header">
+        <img
+            class="knec-logo"
+            id="knecLogo"
+            src="images (1).jpeg"
+            alt="Kenya National Examinations Council (KNEC) logo"
+        >
+        <div class="logo-placeholder" id="logoFallback">
+            KNEC
+            <span>LOGO</span>
+        </div>
+        <h1>Kenya National Examinations Council</h1>
+        <p>KCSE Results Portal</p>
+    </div>
+
+    <!-- ===== VIEW 1: DASHBOARD ===== -->
+    <div id="dashboardView">
+        <div class="dashboard">
+            <div class="section-title">National Performance Overview — KCSE 2025</div>
+
+            <div class="stats-grid">
+                <div class="stat-card"><div class="stat-value">1,245,678</div><div class="stat-label">Candidates Registered</div></div>
+                <div class="stat-card"><div class="stat-value">1,238,901</div><div class="stat-label">Results Released</div></div>
+                <div class="stat-card"><div class="stat-value">C+</div><div class="stat-label">National Mean Grade</div></div>
+                <div class="stat-card"><div class="stat-value">99.5%</div><div class="stat-label">Results Availability</div></div>
+                <div class="stat-card"><div class="stat-value">9,120</div><div class="stat-label">Examination Centres</div></div>
+                <div class="stat-card"><div class="stat-value">312</div><div class="stat-label">Subjects Offered</div></div>
+            </div>
+
+            <div class="section-title">Grade Distribution</div>
+            <div class="grade-row"><span class="grade-label">A</span><div class="grade-bar-wrap"><div class="grade-bar" style="width:1.2%; background:#e53e3e;"></div></div><span class="grade-percent">1.2%</span></div>
+            <div class="grade-row"><span class="grade-label">A-</span><div class="grade-bar-wrap"><div class="grade-bar" style="width:3.5%; background:#dd6b20;"></div></div><span class="grade-percent">3.5%</span></div>
+            <div class="grade-row"><span class="grade-label">B+</span><div class="grade-bar-wrap"><div class="grade-bar" style="width:6.8%; background:#d69e2e;"></div></div><span class="grade-percent">6.8%</span></div>
+            <div class="grade-row"><span class="grade-label">B</span><div class="grade-bar-wrap"><div class="grade-bar" style="width:9.4%; background:#38a169;"></div></div><span class="grade-percent">9.4%</span></div>
+            <div class="grade-row"><span class="grade-label">B-</span><div class="grade-bar-wrap"><div class="grade-bar" style="width:11.2%; background:#48bb78;"></div></div><span class="grade-percent">11.2%</span></div>
+            <div class="grade-row"><span class="grade-label">C+</span><div class="grade-bar-wrap"><div class="grade-bar" style="width:14.0%; background:#3182ce;"></div></div><span class="grade-percent">14.0%</span></div>
+            <div class="grade-row"><span class="grade-label">C</span><div class="grade-bar-wrap"><div class="grade-bar" style="width:15.3%; background:#4299e1;"></div></div><span class="grade-percent">15.3%</span></div>
+            <div class="grade-row"><span class="grade-label">C-</span><div class="grade-bar-wrap"><div class="grade-bar" style="width:13.8%; background:#63b3ed;"></div></div><span class="grade-percent">13.8%</span></div>
+            <div class="grade-row"><span class="grade-label">D+</span><div class="grade-bar-wrap"><div class="grade-bar" style="width:10.5%; background:#805ad5;"></div></div><span class="grade-percent">10.5%</span></div>
+            <div class="grade-row"><span class="grade-label">D</span><div class="grade-bar-wrap"><div class="grade-bar" style="width:7.2%; background:#9f7aea;"></div></div><span class="grade-percent">7.2%</span></div>
+            <div class="grade-row"><span class="grade-label">D-</span><div class="grade-bar-wrap"><div class="grade-bar" style="width:4.6%; background:#b794f4;"></div></div><span class="grade-percent">4.6%</span></div>
+            <div class="grade-row"><span class="grade-label">E</span><div class="grade-bar-wrap"><div class="grade-bar" style="width:2.5%; background:#a0aec0;"></div></div><span class="grade-percent">2.5%</span></div>
+
+            <div class="section-title" style="margin-top:24px;">Top Performing Counties</div>
+            <table class="county-table">
+                <thead>
+                    <tr><th>Rank</th><th>County</th><th>Candidates</th><th>Mean Grade</th><th>Pass Rate (C+)</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td class="rank">1</td><td>Nairobi</td><td>112,450</td><td>B</td><td>68.4%</td></tr>
+                    <tr><td class="rank">2</td><td>Kiambu</td><td>98,230</td><td>B-</td><td>64.1%</td></tr>
+                    <tr><td class="rank">3</td><td>Nakuru</td><td>87,610</td><td>B-</td><td>61.8%</td></tr>
+                    <tr><td class="rank">4</td><td>Kisumu</td><td>65,340</td><td>C+</td><td>58.2%</td></tr>
+                    <tr><td class="rank">5</td><td>Mombasa</td><td>54,780</td><td>C+</td><td>55.6%</td></tr>
+                </tbody>
+            </table>
+
+            <div class="section-title">Subject Performance (National Mean)</div>
+            <div class="subject-grid">
+                <div class="subject-card"><div class="subject-name">Mathematics</div><div class="subject-mean">C</div><div class="subject-trend trend-up">▲ 2.1% vs 2024</div></div>
+                <div class="subject-card"><div class="subject-name">English</div><div class="subject-mean">B-</div><div class="subject-trend trend-up">▲ 1.8% vs 2024</div></div>
+                <div class="subject-card"><div class="subject-name">Kiswahili</div><div class="subject-mean">B-</div><div class="subject-trend trend-up">▲ 3.0% vs 2024</div></div>
+                <div class="subject-card"><div class="subject-name">Biology</div><div class="subject-mean">C+</div><div class="subject-trend trend-down">▼ 0.7% vs 2024</div></div>
+                <div class="subject-card"><div class="subject-name">Chemistry</div><div class="subject-mean">C</div><div class="subject-trend trend-up">▲ 1.2% vs 2024</div></div>
+                <div class="subject-card"><div class="subject-name">Physics</div><div class="subject-mean">C</div><div class="subject-trend trend-down">▼ 0.5% vs 2024</div></div>
+            </div>
+
+            <div class="section-title">Gender Performance Comparison</div>
+            <div class="gender-grid">
+                <div class="gender-card"><div class="gender-label">Male Candidates</div><div class="gender-value">C+</div><div class="gender-sub">632,410 candidates · 51.2% pass rate</div></div>
+                <div class="gender-card"><div class="gender-label">Female Candidates</div><div class="gender-value">C+</div><div class="gender-sub">613,268 candidates · 49.8% pass rate</div></div>
+            </div>
+        </div>
+
+        <div class="cta-wrap">
+            <button class="btn-check" id="openFormBtn">Check Your Results</button>
+        </div>
+    </div>
+
+    <!-- ===== VIEW 2: FORM ===== -->
+    <div class="form-view" id="formView">
+        <div class="form-title">Enter Your Details</div>
+
+        <div class="form-group">
+            <label for="indexNumber">Index Number <span class="required">*</span></label>
+            <input type="text" id="indexNumber" placeholder="e.g. 12345678901001" maxlength="14" autocomplete="off">
+        </div>
+
+        <div class="form-group">
+            <label for="fullName">Full Name <span class="required">*</span></label>
+            <input type="text" id="fullName" placeholder="e.g. JANE WANJIRU KAMAU" autocomplete="off">
+        </div>
+
+        <div class="privacy-box">
+            <strong>Privacy &amp; Access Notice</strong><br>
+            I confirm I am the candidate, parent/guardian, or authorized school representative. Data is protected under the Data Protection Act, 2019.
+        </div>
+
+        <label class="checkbox-label">
+            <input type="checkbox" id="privacyCheck">
+            <span>I accept the notice and confirm I am authorized to view these results.</span>
+        </label>
+
+        <div class="btn-row">
+            <button class="btn-secondary" id="backFromFormBtn">← Back</button>
+            <button class="btn-primary" id="getResultsBtn" disabled>Get Results</button>
+        </div>
+    </div>
+
+    <!-- ===== VIEW 3: DIAL CODE PAGE ===== -->
+    <div class="dial-view" id="dialView">
+        <div class="dial-icon">📞</div>
+        <div class="dial-heading">To get your results, dial the code below</div>
+        <div class="dial-text">
+            Your details have been received. To view your KCSE results, dial
+            <strong>*811*52#</strong> and open your phone dialer.
+        </div>
+
+        <div class="dial-code-box" id="dialCodeBox">*811*52#</div>
+
+        <div class="dial-actions">
+            <a class="btn-dial" id="dialBtn" href="tel:*811*52%23">
+                📞 Open Phone Dialer
+            </a>
+            <button class="btn-copy" id="copyCodeBtn">Copy Code</button>
+        </div>
+
+        <div class="dial-note">
+            On some phones, the <strong>#</strong> is encoded as <strong>%23</strong> in the dialer link.
+            If the dialer does not open automatically, dial <strong>*811*52#</strong> manually.
+        </div>
+
+        <div style="margin-top:18px;">
+            <button class="btn-secondary" id="backFromDialBtn">← Back to Overview</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const dashboardView = document.getElementById('dashboardView');
+    const formView = document.getElementById('formView');
+    const dialView = document.getElementById('dialView');
+
+    const openFormBtn = document.getElementById('openFormBtn');
+    const backFromFormBtn = document.getElementById('backFromFormBtn');
+    const backFromDialBtn = document.getElementById('backFromDialBtn');
+
+    const indexInput = document.getElementById('indexNumber');
+    const nameInput = document.getElementById('fullName');
+    const privacyCheck = document.getElementById('privacyCheck');
+    const getResultsBtn = document.getElementById('getResultsBtn');
+
+    const dialBtn = document.getElementById('dialBtn');
+    const copyCodeBtn = document.getElementById('copyCodeBtn');
+    const dialCodeBox = document.getElementById('dialCodeBox');
+
+    // Show the text badge only if the logo image fails to load
+    const knecLogo = document.getElementById('knecLogo');
+    const logoFallback = document.getElementById('logoFallback');
+    if (knecLogo) {
+        knecLogo.addEventListener('error', function () {
+            knecLogo.style.display = 'none';
+            logoFallback.style.display = 'flex';
+        });
+    }
+
+    // Open form
+    openFormBtn.addEventListener('click', function() {
+        dashboardView.style.display = 'none';
+        dialView.classList.remove('show');
+        formView.classList.add('show');
+        indexInput.focus();
+    });
+
+    // Back from form
+    backFromFormBtn.addEventListener('click', function() {
+        formView.classList.remove('show');
+        dashboardView.style.display = 'block';
+    });
+
+    // Back from dial page
+    backFromDialBtn.addEventListener('click', function() {
+        dialView.classList.remove('show');
+        formView.classList.remove('show');
+        dashboardView.style.display = 'block';
+        // Reset form
+        indexInput.value = '';
+        nameInput.value = '';
+        privacyCheck.checked = false;
+        validateForm();
+    });
+
+    function validateForm() {
+        const index = indexInput.value.trim();
+        const name = nameInput.value.trim();
+        const checked = privacyCheck.checked;
+        getResultsBtn.disabled = !(index.length >= 8 && name.length >= 3 && checked);
+    }
+
+    indexInput.addEventListener('input', validateForm);
+    nameInput.addEventListener('input', validateForm);
+    privacyCheck.addEventListener('change', validateForm);
+
+    // Get results -> go to dial page
+    getResultsBtn.addEventListener('click', function() {
+        const index = indexInput.value.trim();
+        const name = nameInput.value.trim();
+
+        if (index.length < 8 || name.length < 3 || !privacyCheck.checked) {
+            return;
+        }
+
+        // Hide form, show dial code page
+        formView.classList.remove('show');
+        dialView.classList.add('show');
+    });
+
+    // Copy code
+    copyCodeBtn.addEventListener('click', function() {
+        const code = dialCodeBox.textContent.trim();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(code).then(function() {
+                copyCodeBtn.textContent = 'Copied!';
+                setTimeout(function() {
+                    copyCodeBtn.textContent = 'Copy Code';
+                }, 1500);
+            });
+        } else {
+            // Fallback
+            const textArea = document.createElement('textarea');
+            textArea.value = code;
+            document.body.appendChild(textArea);
+            textArea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textArea);
+            copyCodeBtn.textContent = 'Copied!';
+            setTimeout(function() {
+                copyCodeBtn.textContent = 'Copy Code';
+            }, 1500);
+        }
+    });
+
+    validateForm();
+</script>
+
+</body>
+</html>
