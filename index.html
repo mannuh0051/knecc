@@ -5,241 +5,479 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>KCSE Results Portal 2026 - KNEC</title>
 <style>
-    * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI', Roboto, Arial, sans-serif; }
+    * { margin:0; padding:0; box-sizing:border-box; font-family:'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
 
     body {
-        background: linear-gradient(-45deg, #eef2f7, #d5e0ec, #c3dafe, #e0e7ff);
-        background-size: 400% 400%;
-        animation: gradientBG 15s ease infinite;
+        background: #0a0e1a;
         min-height: 100vh;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        padding: 24px 16px 40px;
-        color: #1a202c;
+        color: #e2e8f0;
+        overflow-x: hidden;
     }
 
-    @keyframes gradientBG {
-        0% { background-position: 0% 50%; }
-        50% { background-position: 100% 50%; }
-        100% { background-position: 0% 50%; }
+    /* Animated mesh background */
+    .bg-mesh {
+        position: fixed;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background: 
+            radial-gradient(at 20% 30%, rgba(59, 130, 246, 0.15) 0px, transparent 50%),
+            radial-gradient(at 80% 70%, rgba(168, 85, 247, 0.15) 0px, transparent 50%),
+            radial-gradient(at 40% 80%, rgba(236, 72, 153, 0.1) 0px, transparent 50%);
+        animation: meshMove 20s ease infinite;
+        z-index: 0;
+    }
+
+    @keyframes meshMove {
+        0%, 100% { transform: translate(0, 0); }
+        33% { transform: translate(-30px, 30px); }
+        66% { transform: translate(30px, -30px); }
     }
 
     .container {
-        max-width: 860px;
-        width: 100%;
-        background: rgba(255, 255, 255, 0.92);
-        backdrop-filter: blur(12px);
-        border-radius: 20px;
-        box-shadow: 0 20px 50px rgba(15, 42, 68, 0.15);
-        overflow: hidden;
-        border: 1px solid rgba(255, 255, 255, 0.6);
-        margin-bottom: 24px;
-        animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-
-    @keyframes slideUp {
-        from { opacity: 0; transform: translateY(20px); }
-        to { opacity: 1; transform: translateY(0); }
+        position: relative;
+        z-index: 1;
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px;
     }
 
     /* ===== Header ===== */
-    .logo-header {
-        background: linear-gradient(135deg, #1a3a5c 0%, #0f2a44 50%, #1a3a5c 100%);
-        background-size: 200% 200%;
-        animation: gradientBG 8s ease infinite;
-        padding: 32px 20px 28px;
-        text-align: center;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 12px;
+    .header {
+        background: rgba(15, 23, 42, 0.6);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 24px;
+        padding: 40px 32px;
+        margin-bottom: 32px;
         position: relative;
         overflow: hidden;
     }
 
-    .logo-header::before {
-        content: '🎉';
+    .header::before {
+        content: '';
         position: absolute;
-        top: 15px;
-        left: 20px;
-        font-size: 24px;
-        opacity: 0.8;
-        animation: bounce 2s infinite;
+        top: 0; left: 0; right: 0;
+        height: 2px;
+        background: linear-gradient(90deg, transparent, #3b82f6, #a855f7, transparent);
+        animation: shimmerLine 3s ease infinite;
     }
 
-    .logo-header::after {
-        content: '🎓';
-        position: absolute;
-        top: 15px;
-        right: 20px;
-        font-size: 24px;
-        opacity: 0.8;
-        animation: bounce 2s infinite 0.5s;
+    @keyframes shimmerLine {
+        0% { transform: translateX(-100%); }
+        100% { transform: translateX(100%); }
     }
 
-    @keyframes bounce {
-        0%, 100% { transform: translateY(0); }
-        50% { transform: translateY(-6px); }
+    .header-content {
+        display: flex;
+        align-items: center;
+        gap: 24px;
+        flex-wrap: wrap;
+    }
+
+    .logo-wrap {
+        flex-shrink: 0;
     }
 
     .knec-logo {
-        width: 110px;
-        height: 110px;
+        width: 100px;
+        height: 100px;
         object-fit: contain;
-        background: #ffffff;
-        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 20px;
         padding: 8px;
-        border: 3px solid #fbbf24;
-        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
-        transition: transform 0.3s ease;
+        border: 2px solid rgba(59, 130, 246, 0.3);
+        box-shadow: 0 8px 32px rgba(59, 130, 246, 0.2);
+        transition: all 0.3s ease;
     }
 
-    .knec-logo:hover { transform: scale(1.05) rotate(3deg); }
+    .knec-logo:hover {
+        transform: scale(1.05);
+        box-shadow: 0 12px 40px rgba(59, 130, 246, 0.4);
+    }
 
     .logo-placeholder {
-        width: 72px; height: 72px;
-        background: #ffffff;
-        border-radius: 50%;
+        width: 100px;
+        height: 100px;
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 20px;
         display: none;
         flex-direction: column;
-        align-items: center; justify-content: center;
-        font-weight: 800; font-size: 13px;
-        color: #1a3a5c;
-        border: 3px solid #fbbf24;
-        box-shadow: 0 4px 12px rgba(0,0,0,.25);
-        line-height: 1.15;
-    }
-
-    .logo-header h1 { color:#fff; font-size:19px; font-weight:700; letter-spacing:.5px; text-shadow: 0 2px 4px rgba(0,0,0,0.2); }
-    .logo-header p { color:#cbd5e1; font-size:12.5px; letter-spacing:.4px; font-weight: 500; }
-
-    /* ===== Section titles ===== */
-    .section-title {
-        font-size: 15px;
+        align-items: center;
+        justify-content: center;
         font-weight: 800;
-        color: #1a3a5c;
-        margin-bottom: 16px;
-        display: flex; align-items: center; gap: 10px;
+        font-size: 18px;
+        color: #1e293b;
+        border: 2px solid rgba(59, 130, 246, 0.3);
+        line-height: 1.2;
     }
 
-    .section-title::before {
-        content:''; width:5px; height:18px;
-        background: linear-gradient(to bottom, #fbbf24, #f59e0b); border-radius:3px;
-        box-shadow: 0 2px 4px rgba(251, 191, 36, 0.4);
+    .logo-placeholder span {
+        font-size: 10px;
+        font-weight: 500;
+        color: #64748b;
+        margin-top: 4px;
     }
 
-    /* ===== Dashboard ===== */
-    .dashboard {
-        padding: 30px 28px 32px;
-        background: rgba(247, 250, 252, 0.6);
-        border-bottom: 1px solid #e2e8f0;
+    .header-text {
+        flex: 1;
+        min-width: 250px;
     }
 
+    .header-text h1 {
+        font-size: 28px;
+        font-weight: 800;
+        background: linear-gradient(135deg, #fff, #94a3b8);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 8px;
+        letter-spacing: -0.5px;
+    }
+
+    .header-text p {
+        font-size: 15px;
+        color: #94a3b8;
+        font-weight: 500;
+    }
+
+    .year-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 20px;
+        background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(168, 85, 247, 0.2));
+        border: 1px solid rgba(59, 130, 246, 0.3);
+        border-radius: 50px;
+        font-size: 14px;
+        font-weight: 700;
+        color: #60a5fa;
+        margin-left: auto;
+    }
+
+    /* ===== Main Grid Layout ===== */
+    .main-grid {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 24px;
+        margin-bottom: 32px;
+    }
+
+    @media (max-width: 968px) {
+        .main-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    /* ===== Cards ===== */
+    .card {
+        background: rgba(15, 23, 42, 0.6);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 20px;
+        padding: 28px;
+        transition: all 0.3s ease;
+    }
+
+    .card:hover {
+        border-color: rgba(59, 130, 246, 0.3);
+        transform: translateY(-2px);
+    }
+
+    .card-title {
+        font-size: 18px;
+        font-weight: 700;
+        color: #f1f5f9;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .card-title::before {
+        content: '';
+        width: 4px;
+        height: 20px;
+        background: linear-gradient(to bottom, #3b82f6, #a855f7);
+        border-radius: 2px;
+    }
+
+    /* ===== Stats Grid ===== */
     .stats-grid {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-        gap: 14px;
-        margin-bottom: 30px;
+        gap: 16px;
+        margin-bottom: 24px;
     }
 
     .stat-card {
-        background: rgba(255, 255, 255, 0.8);
-        backdrop-filter: blur(8px);
-        border: 1px solid rgba(226, 232, 240, 0.8);
-        border-radius: 14px;
-        padding: 16px 14px; text-align:center;
-        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        background: rgba(30, 41, 59, 0.5);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        border-radius: 16px;
+        padding: 20px;
+        text-align: center;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
     }
 
-    .stat-card:hover { 
-        transform: translateY(-4px) scale(1.02); 
-        box-shadow: 0 12px 24px rgba(26, 58, 92, 0.12); 
-        border-color: #fbbf24;
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0; left: 0; right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, #3b82f6, #a855f7);
+        transform: scaleX(0);
+        transition: transform 0.3s ease;
     }
 
-    .stat-card .stat-value { font-size:21px; font-weight:800; color:#1a3a5c; line-height:1.2; background: linear-gradient(135deg, #1a3a5c, #2b6cb0); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-    .stat-card .stat-label { font-size:10.5px; color:#64748b; margin-top:6px; text-transform:uppercase; letter-spacing:.5px; font-weight: 600; }
+    .stat-card:hover::before {
+        transform: scaleX(1);
+    }
 
-    /* Grade bars */
-    .grade-row { display:flex; align-items:center; gap:12px; margin-bottom:8px; }
-    .grade-label { width:34px; font-size:12px; font-weight:800; color:#2d3748; text-align:right; flex-shrink:0; }
-    .grade-bar-wrap { flex:1; background:#e2e8f0; border-radius:8px; height:16px; overflow:hidden; box-shadow: inset 0 1px 3px rgba(0,0,0,0.1); }
-    .grade-bar { height:100%; border-radius:8px; transform-origin: left; animation: growBar 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-    
+    .stat-card:hover {
+        background: rgba(30, 41, 59, 0.8);
+        transform: translateY(-4px);
+    }
+
+    .stat-value {
+        font-size: 24px;
+        font-weight: 800;
+        background: linear-gradient(135deg, #60a5fa, #a78bfa);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 6px;
+    }
+
+    .stat-label {
+        font-size: 11px;
+        color: #94a3b8;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        font-weight: 600;
+    }
+
+    /* ===== Grade Distribution ===== */
+    .grade-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .grade-item {
+        display: grid;
+        grid-template-columns: 50px 1fr 60px;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .grade-label {
+        font-size: 14px;
+        font-weight: 700;
+        color: #cbd5e1;
+        text-align: right;
+    }
+
+    .grade-bar-wrap {
+        background: rgba(30, 41, 59, 0.5);
+        border-radius: 8px;
+        height: 24px;
+        overflow: hidden;
+        position: relative;
+    }
+
+    .grade-bar {
+        height: 100%;
+        border-radius: 8px;
+        position: relative;
+        animation: growBar 1.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        transform-origin: left;
+    }
+
     @keyframes growBar {
         from { transform: scaleX(0); }
         to { transform: scaleX(1); }
     }
-    
-    .grade-percent { width:44px; font-size:11.5px; color:#475569; flex-shrink:0; font-weight: 600; }
 
-    /* County table */
+    .grade-percent {
+        font-size: 13px;
+        font-weight: 700;
+        color: #94a3b8;
+    }
+
+    /* ===== County Table ===== */
     .county-table {
-        width:100%; border-collapse:separate; border-spacing: 0; font-size:13px;
-        background:#fff; border-radius:12px; overflow:hidden;
-        border:1px solid #e2e8f0; margin-bottom:30px;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        font-size: 14px;
+        background: rgba(30, 41, 59, 0.3);
+        border-radius: 12px;
+        overflow: hidden;
     }
 
     .county-table th {
-        background: linear-gradient(135deg, #1a3a5c, #0f2a44); color:#fff; padding:12px 16px;
-        text-align:left; font-weight:700; font-size:12px; letter-spacing:.4px; text-transform: uppercase;
+        background: rgba(15, 23, 42, 0.8);
+        color: #94a3b8;
+        padding: 14px 16px;
+        text-align: left;
+        font-weight: 700;
+        font-size: 12px;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
     }
 
-    .county-table td { padding:12px 16px; border-bottom:1px solid #f1f5f9; color:#334155; transition: background 0.2s; }
-    .county-table tr:hover td { background: #f8fafc; }
-    .county-table tr:last-child td { border-bottom:none; }
-    .county-table .rank { font-weight:800; color:#1a3a5c; font-size: 14px; }
+    .county-table td {
+        padding: 14px 16px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        color: #cbd5e1;
+    }
 
-    /* Subject grid */
+    .county-table tr:hover td {
+        background: rgba(30, 41, 59, 0.5);
+    }
+
+    .county-table tr:last-child td {
+        border-bottom: none;
+    }
+
+    .rank {
+        font-weight: 800;
+        color: #60a5fa;
+        font-size: 16px;
+    }
+
+    /* ===== Subject Cards ===== */
     .subject-grid {
-        display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr));
-        gap:14px; margin-bottom:30px;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: 16px;
     }
 
     .subject-card {
-        background:#fff; border:1px solid #e2e8f0; border-radius:12px;
-        padding:14px 16px; transition: all 0.3s ease;
+        background: rgba(30, 41, 59, 0.5);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        border-radius: 14px;
+        padding: 18px;
+        transition: all 0.3s ease;
     }
-    .subject-card:hover { transform: translateY(-3px); box-shadow: 0 8px 16px rgba(0,0,0,0.06); border-color: #cbd5e1; }
-    .subject-card .subject-name { font-size:12px; font-weight:700; color:#64748b; margin-bottom:6px; text-transform: uppercase; letter-spacing: 0.3px; }
-    .subject-card .subject-mean { font-size:20px; font-weight:800; color:#1a3a5c; }
-    .subject-card .subject-trend { font-size:11px; margin-top:4px; font-weight: 600; display: flex; align-items: center; gap: 4px; }
-    .trend-up { color:#059669; background: #d1fae5; padding: 2px 6px; border-radius: 4px; width: fit-content; }
-    .trend-down { color:#dc2626; background: #fee2e2; padding: 2px 6px; border-radius: 4px; width: fit-content; }
 
-    /* Gender */
-    .gender-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+    .subject-card:hover {
+        background: rgba(30, 41, 59, 0.8);
+        transform: translateY(-3px);
+        border-color: rgba(59, 130, 246, 0.3);
+    }
+
+    .subject-name {
+        font-size: 12px;
+        font-weight: 700;
+        color: #94a3b8;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 8px;
+    }
+
+    .subject-mean {
+        font-size: 22px;
+        font-weight: 800;
+        color: #f1f5f9;
+        margin-bottom: 6px;
+    }
+
+    .subject-trend {
+        font-size: 12px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 4px 10px;
+        border-radius: 6px;
+    }
+
+    .trend-up {
+        color: #4ade80;
+        background: rgba(74, 222, 128, 0.1);
+    }
+
+    .trend-down {
+        color: #f87171;
+        background: rgba(248, 113, 113, 0.1);
+    }
+
+    /* ===== Gender Cards ===== */
+    .gender-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+    }
 
     .gender-card {
-        background:#fff; border:1px solid #e2e8f0; border-radius:14px;
-        padding:20px; text-align:center; transition: all 0.3s ease;
+        background: rgba(30, 41, 59, 0.5);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        border-radius: 16px;
+        padding: 24px;
+        text-align: center;
+        transition: all 0.3s ease;
     }
-    .gender-card:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,0.06); }
-    .gender-card .gender-label { font-size:11px; font-weight:700; color:#64748b; text-transform:uppercase; letter-spacing:.6px; }
-    .gender-card .gender-value { font-size:24px; font-weight:800; color:#1a3a5c; margin:6px 0; }
-    .gender-card .gender-sub { font-size:11.5px; color:#94a3b8; font-weight: 500; }
 
-    /* ===== CTA ===== */
-    .cta-wrap { padding:36px 28px; text-align:center; background: linear-gradient(to bottom, #fff, #f8fafc); }
+    .gender-card:hover {
+        background: rgba(30, 41, 59, 0.8);
+        transform: translateY(-3px);
+    }
+
+    .gender-label {
+        font-size: 12px;
+        font-weight: 700;
+        color: #94a3b8;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 8px;
+    }
+
+    .gender-value {
+        font-size: 28px;
+        font-weight: 800;
+        background: linear-gradient(135deg, #60a5fa, #a78bfa);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 8px;
+    }
+
+    .gender-sub {
+        font-size: 12px;
+        color: #64748b;
+        font-weight: 500;
+    }
+
+    /* ===== CTA Section ===== */
+    .cta-section {
+        background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(168, 85, 247, 0.1));
+        border: 1px solid rgba(59, 130, 246, 0.2);
+        border-radius: 24px;
+        padding: 48px 32px;
+        text-align: center;
+        margin-bottom: 32px;
+    }
 
     .btn-check {
-        padding:16px 52px; background: linear-gradient(135deg, #fbbf24, #f59e0b); color:#1a3a5c;
-        border:none; border-radius:14px; font-size:17px; font-weight:800;
-        cursor:pointer; letter-spacing:.4px;
-        box-shadow: 0 8px 20px rgba(245, 158, 11, 0.35);
-        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        padding: 18px 56px;
+        background: linear-gradient(135deg, #3b82f6, #a855f7);
+        color: #fff;
+        border: none;
+        border-radius: 16px;
+        font-size: 18px;
+        font-weight: 800;
+        cursor: pointer;
+        letter-spacing: 0.5px;
+        box-shadow: 0 8px 32px rgba(59, 130, 246, 0.3);
+        transition: all 0.3s ease;
         position: relative;
         overflow: hidden;
     }
 
-    .btn-check::after {
+    .btn-check::before {
         content: '';
         position: absolute;
         top: 0; left: -100%;
         width: 100%; height: 100%;
-        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.5), transparent);
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
         animation: shimmer 3s infinite;
     }
 
@@ -247,293 +485,448 @@
         100% { left: 100%; }
     }
 
-    .btn-check:hover { background: linear-gradient(135deg, #f59e0b, #d97706); transform:translateY(-3px) scale(1.02); box-shadow:0 12px 28px rgba(245, 158, 11, 0.45); }
-    .btn-check:active { transform:translateY(0) scale(0.98); }
-
-    /* ===== FORM VIEW ===== */
-    .form-view {
-        display:none;
-        padding:36px 32px 40px;
-        background:#fff;
+    .btn-check:hover {
+        transform: translateY(-3px) scale(1.02);
+        box-shadow: 0 12px 40px rgba(59, 130, 246, 0.5);
     }
 
-    .form-view.show { display:block; animation: slideDown 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+    .btn-check:active {
+        transform: translateY(0) scale(0.98);
+    }
+
+    /* ===== Form View ===== */
+    .form-view {
+        display: none;
+        background: rgba(15, 23, 42, 0.6);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 24px;
+        padding: 40px;
+        margin-bottom: 32px;
+    }
+
+    .form-view.show {
+        display: block;
+        animation: slideDown 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
 
     @keyframes slideDown {
-        from { opacity:0; transform:translateY(-15px); }
-        to { opacity:1; transform:translateY(0); }
+        from { opacity: 0; transform: translateY(-20px); }
+        to { opacity: 1; transform: translateY(0); }
     }
 
     .form-title {
-        font-size:17px; font-weight:800; color:#1a3a5c;
-        margin-bottom:22px; display:flex; align-items:center; gap:10px;
+        font-size: 22px;
+        font-weight: 800;
+        color: #f1f5f9;
+        margin-bottom: 28px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
     }
 
-    .form-title::before { content:''; width:5px; height:20px; background: linear-gradient(to bottom, #fbbf24, #f59e0b); border-radius:3px; }
+    .form-title::before {
+        content: '';
+        width: 5px;
+        height: 24px;
+        background: linear-gradient(to bottom, #3b82f6, #a855f7);
+        border-radius: 3px;
+    }
 
-    .form-group { margin-bottom:20px; }
+    .form-group {
+        margin-bottom: 24px;
+    }
 
     label {
-        display:block; font-size:13.5px; font-weight:700;
-        color:#334155; margin-bottom:8px;
+        display: block;
+        font-size: 14px;
+        font-weight: 700;
+        color: #cbd5e1;
+        margin-bottom: 10px;
     }
 
-    label .required { color:#ef4444; margin-left:3px; }
+    label .required {
+        color: #f87171;
+        margin-left: 3px;
+    }
 
     input[type="text"] {
-        width:100%; padding:14px 16px;
-        font-size:15px;
-        border:2px solid #e2e8f0;
-        border-radius:12px;
-        background:#f8fafc;
-        color:#0f172a;
+        width: 100%;
+        padding: 16px 20px;
+        font-size: 16px;
+        border: 2px solid rgba(255, 255, 255, 0.1);
+        border-radius: 14px;
+        background: rgba(30, 41, 59, 0.5);
+        color: #f1f5f9;
         transition: all 0.25s ease;
         font-weight: 500;
     }
 
     input[type="text"]:focus {
-        outline:none; border-color:#2563eb; background:#fff;
-        box-shadow:0 0 0 4px rgba(37, 99, 235, 0.1);
+        outline: none;
+        border-color: #3b82f6;
+        background: rgba(30, 41, 59, 0.8);
+        box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
     }
 
-    input[type="text"]::placeholder { color:#94a3b8; font-size:13.5px; font-weight: 400; }
+    input[type="text"]::placeholder {
+        color: #64748b;
+        font-size: 14px;
+    }
 
     .privacy-box {
-        background: linear-gradient(135deg, #f0f9ff, #e0f2fe); border:1px solid #bae6fd;
-        border-radius:12px; padding:16px 18px;
-        font-size:12.5px; color:#0369a1; line-height:1.65;
-        margin-bottom:20px;
+        background: rgba(59, 130, 246, 0.05);
+        border: 1px solid rgba(59, 130, 246, 0.2);
+        border-radius: 14px;
+        padding: 18px 20px;
+        font-size: 13px;
+        color: #94a3b8;
+        line-height: 1.7;
+        margin-bottom: 24px;
     }
 
-    .privacy-box strong { color:#075985; }
+    .privacy-box strong {
+        color: #60a5fa;
+    }
 
     .checkbox-label {
-        display:flex; align-items:flex-start; gap:10px;
-        font-size:13.5px; color:#334155; cursor:pointer;
-        margin-bottom:24px; font-weight: 500;
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        font-size: 14px;
+        color: #cbd5e1;
+        cursor: pointer;
+        margin-bottom: 28px;
+        font-weight: 500;
     }
 
-    .checkbox-label input { width:18px; height:18px; margin-top:2px; accent-color:#2563eb; flex-shrink:0; cursor: pointer; }
+    .checkbox-label input {
+        width: 20px;
+        height: 20px;
+        margin-top: 2px;
+        accent-color: #3b82f6;
+        flex-shrink: 0;
+        cursor: pointer;
+    }
 
-    .btn-row { display:flex; gap:12px; }
+    .btn-row {
+        display: flex;
+        gap: 14px;
+    }
 
     .btn-primary {
-        flex:1; padding:15px;
-        background: linear-gradient(135deg, #1a3a5c, #0f2a44); color:#fff; border:none;
-        border-radius:12px; font-size:15.5px; font-weight:700;
-        cursor:pointer; letter-spacing:.3px;
+        flex: 1;
+        padding: 16px;
+        background: linear-gradient(135deg, #3b82f6, #a855f7);
+        color: #fff;
+        border: none;
+        border-radius: 14px;
+        font-size: 16px;
+        font-weight: 700;
+        cursor: pointer;
         transition: all 0.25s ease;
-        box-shadow: 0 4px 12px rgba(26, 58, 92, 0.2);
+        box-shadow: 0 4px 16px rgba(59, 130, 246, 0.3);
     }
 
-    .btn-primary:hover { transform:translateY(-2px); box-shadow: 0 6px 16px rgba(26, 58, 92, 0.3); }
-    .btn-primary:disabled { background:#cbd5e1; cursor:not-allowed; transform:none; box-shadow: none; }
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
+    }
+
+    .btn-primary:disabled {
+        background: #334155;
+        cursor: not-allowed;
+        transform: none;
+        box-shadow: none;
+    }
 
     .btn-secondary {
-        padding:15px 24px; background:#f1f5f9; color:#475569;
-        border:1px solid #e2e8f0; border-radius:12px; font-size:14.5px; font-weight:700;
-        cursor:pointer; transition: all 0.2s ease;
+        padding: 16px 28px;
+        background: rgba(30, 41, 59, 0.5);
+        color: #cbd5e1;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 14px;
+        font-size: 15px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.2s ease;
     }
 
-    .btn-secondary:hover { background:#e2e8f0; color:#1e293b; }
+    .btn-secondary:hover {
+        background: rgba(30, 41, 59, 0.8);
+        border-color: rgba(255, 255, 255, 0.2);
+    }
 
-    /* ===== DIAL VIEW ===== */
+    /* ===== Dial View ===== */
     .dial-view {
-        display:none;
-        padding:40px 32px 44px;
-        background:#fff;
-        text-align:center;
+        display: none;
+        background: rgba(15, 23, 42, 0.6);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 24px;
+        padding: 48px 40px;
+        text-align: center;
     }
 
-    .dial-view.show { display:block; animation: fadeIn 0.45s cubic-bezier(0.16, 1, 0.3, 1); }
+    .dial-view.show {
+        display: block;
+        animation: fadeIn 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+    }
 
     @keyframes fadeIn {
-        from { opacity:0; transform:translateY(15px) scale(0.98); }
-        to { opacity:1; transform:translateY(0) scale(1); }
+        from { opacity: 0; transform: translateY(20px) scale(0.98); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
     .dial-icon {
-        width:72px; height:72px;
-        margin:0 auto 20px;
-        border-radius:50%;
-        background: linear-gradient(135deg, #dcfce7, #bbf7d0);
-        border:3px solid #4ade80;
-        display:flex; align-items:center; justify-content:center;
-        font-size:32px;
-        box-shadow: 0 8px 20px rgba(74, 222, 128, 0.3);
+        width: 80px;
+        height: 80px;
+        margin: 0 auto 24px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, rgba(74, 222, 128, 0.2), rgba(34, 197, 94, 0.2));
+        border: 3px solid rgba(74, 222, 128, 0.3);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 36px;
+        box-shadow: 0 8px 32px rgba(74, 222, 128, 0.2);
         animation: pulse 2s infinite;
     }
 
     @keyframes pulse {
         0% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.4); }
-        70% { box-shadow: 0 0 0 15px rgba(74, 222, 128, 0); }
+        70% { box-shadow: 0 0 0 20px rgba(74, 222, 128, 0); }
         100% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0); }
     }
 
     .dial-heading {
-        font-size:19px; font-weight:800;
-        color:#1a3a5c; margin-bottom:12px;
+        font-size: 22px;
+        font-weight: 800;
+        color: #f1f5f9;
+        margin-bottom: 14px;
     }
 
     .dial-text {
-        font-size:14.5px; color:#475569;
-        line-height:1.7; max-width:520px;
-        margin:0 auto 24px; font-weight: 500;
-    }
-
-    .dial-code-box {
-        background: linear-gradient(135deg, #0f2a44, #1a3a5c);
-        color:#fbbf24;
-        font-family:'Courier New', monospace;
-        font-size:28px;
-        font-weight:800;
-        letter-spacing:3px;
-        padding:20px 24px;
-        border-radius:16px;
-        margin:0 auto 24px;
-        max-width:360px;
-        box-shadow:0 10px 25px rgba(15,42,68,.3);
-        border: 1px solid rgba(251, 191, 36, 0.3);
-    }
-
-    .dial-actions {
-        display:flex; gap:12px;
-        justify-content:center; flex-wrap:wrap;
-        margin-bottom:12px;
-    }
-
-    .btn-dial {
-        display:inline-flex;
-        align-items:center; justify-content:center;
-        gap:8px;
-        padding:15px 32px;
-        background: linear-gradient(135deg, #25D366, #128C7E);
-        color:#fff;
-        border:none;
-        border-radius:14px;
-        font-size:15px;
-        font-weight:700;
-        text-decoration:none;
-        cursor:pointer;
-        transition: all 0.25s ease;
-        box-shadow:0 6px 16px rgba(37,211,102,.35);
-    }
-
-    .btn-dial:hover { transform:translateY(-2px); box-shadow:0 10px 24px rgba(37,211,102,.45); }
-
-    .btn-copy {
-        padding:15px 26px;
-        background:#f1f5f9;
-        color:#334155;
-        border:1px solid #e2e8f0;
-        border-radius:14px;
-        font-size:14.5px;
-        font-weight:700;
-        cursor:pointer;
-        transition: all 0.2s ease;
-    }
-
-    .btn-copy:hover { background:#e2e8f0; color:#0f172a; }
-
-    .dial-note {
-        font-size:12px;
-        color:#64748b;
-        margin-top:16px;
-        line-height:1.6;
+        font-size: 15px;
+        color: #94a3b8;
+        line-height: 1.7;
+        max-width: 520px;
+        margin: 0 auto 28px;
         font-weight: 500;
     }
 
-    @media (max-width: 560px) {
-        .gender-grid { grid-template-columns:1fr; }
-        .btn-row { flex-direction:column; }
-        .btn-check { width:100%; padding:16px; }
-        .dashboard { padding:24px 18px; }
-        .form-view, .dial-view { padding:28px 18px; }
-        .dial-code-box { font-size:24px; letter-spacing: 2px; }
-        .knec-logo { width: 90px; height: 90px; }
-        .logo-header::before, .logo-header::after { font-size: 20px; }
+    .dial-code-box {
+        background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(168, 85, 247, 0.1));
+        border: 2px solid rgba(59, 130, 246, 0.3);
+        color: #60a5fa;
+        font-family: 'Courier New', monospace;
+        font-size: 32px;
+        font-weight: 800;
+        letter-spacing: 4px;
+        padding: 24px 32px;
+        border-radius: 18px;
+        margin: 0 auto 28px;
+        max-width: 380px;
+        box-shadow: 0 10px 40px rgba(59, 130, 246, 0.2);
+    }
+
+    .dial-actions {
+        display: flex;
+        gap: 14px;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin-bottom: 16px;
+    }
+
+    .btn-dial {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 16px 36px;
+        background: linear-gradient(135deg, #22c55e, #16a34a);
+        color: #fff;
+        border: none;
+        border-radius: 14px;
+        font-size: 16px;
+        font-weight: 700;
+        text-decoration: none;
+        cursor: pointer;
+        transition: all 0.25s ease;
+        box-shadow: 0 6px 24px rgba(34, 197, 94, 0.3);
+    }
+
+    .btn-dial:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 32px rgba(34, 197, 94, 0.4);
+    }
+
+    .btn-copy {
+        padding: 16px 32px;
+        background: rgba(30, 41, 59, 0.5);
+        color: #cbd5e1;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 14px;
+        font-size: 15px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .btn-copy:hover {
+        background: rgba(30, 41, 59, 0.8);
+        border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .dial-note {
+        font-size: 13px;
+        color: #64748b;
+        margin-top: 20px;
+        line-height: 1.7;
+        font-weight: 500;
+    }
+
+    @media (max-width: 768px) {
+        .header-content {
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .year-badge {
+            margin-left: 0;
+        }
+
+        .gender-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .btn-row {
+            flex-direction: column;
+        }
+
+        .form-view, .dial-view {
+            padding: 32px 24px;
+        }
+
+        .dial-code-box {
+            font-size: 26px;
+            letter-spacing: 3px;
+        }
     }
 </style>
 </head>
 <body>
 
+<div class="bg-mesh"></div>
+
 <div class="container">
     <!-- Header -->
-    <div class="logo-header">
-        <img
-            class="knec-logo"
-            id="knecLogo"
-            src="knec-logo.jpeg"
-            alt="Kenya National Examinations Council (KNEC) logo"
-        >
-        <div class="logo-placeholder" id="logoFallback">
-            KNEC
-            <span>LOGO</span>
+    <div class="header">
+        <div class="header-content">
+            <div class="logo-wrap">
+                <img
+                    class="knec-logo"
+                    id="knecLogo"
+                    src="knec-logo.jpeg"
+                    alt="Kenya National Examinations Council (KNEC) logo"
+                >
+                <div class="logo-placeholder" id="logoFallback">
+                    KNEC
+                    <span>LOGO</span>
+                </div>
+            </div>
+            <div class="header-text">
+                <h1>Kenya National Examinations Council</h1>
+                <p>KCSE Results Portal 2026</p>
+            </div>
+            <div class="year-badge">
+                <span>📅</span>
+                <span>2026</span>
+            </div>
         </div>
-        <h1>Kenya National Examinations Council</h1>
-        <p>KCSE Results Portal 2026</p>
     </div>
 
     <!-- ===== VIEW 1: DASHBOARD ===== -->
     <div id="dashboardView">
-        <div class="dashboard">
-            <div class="section-title">National Performance Overview — KCSE 2026</div>
+        <div class="main-grid">
+            <div>
+                <!-- Stats -->
+                <div class="card" style="margin-bottom: 24px;">
+                    <div class="card-title">National Performance Overview</div>
+                    <div class="stats-grid">
+                        <div class="stat-card"><div class="stat-value">1,285,430</div><div class="stat-label">Candidates Registered</div></div>
+                        <div class="stat-card"><div class="stat-value">1,278,105</div><div class="stat-label">Results Released</div></div>
+                        <div class="stat-card"><div class="stat-value">C+</div><div class="stat-label">National Mean Grade</div></div>
+                        <div class="stat-card"><div class="stat-value">99.4%</div><div class="stat-label">Results Availability</div></div>
+                        <div class="stat-card"><div class="stat-value">9,345</div><div class="stat-label">Examination Centres</div></div>
+                        <div class="stat-card"><div class="stat-value">315</div><div class="stat-label">Subjects Offered</div></div>
+                    </div>
+                </div>
 
-            <div class="stats-grid">
-                <div class="stat-card"><div class="stat-value">1,285,430</div><div class="stat-label">Candidates Registered</div></div>
-                <div class="stat-card"><div class="stat-value">1,278,105</div><div class="stat-label">Results Released</div></div>
-                <div class="stat-card"><div class="stat-value">C+</div><div class="stat-label">National Mean Grade</div></div>
-                <div class="stat-card"><div class="stat-value">99.4%</div><div class="stat-label">Results Availability</div></div>
-                <div class="stat-card"><div class="stat-value">9,345</div><div class="stat-label">Examination Centres</div></div>
-                <div class="stat-card"><div class="stat-value">315</div><div class="stat-label">Subjects Offered</div></div>
+                <!-- Grade Distribution -->
+                <div class="card" style="margin-bottom: 24px;">
+                    <div class="card-title">Grade Distribution</div>
+                    <div class="grade-list">
+                        <div class="grade-item"><span class="grade-label">A</span><div class="grade-bar-wrap"><div class="grade-bar" style="width:1.4%; background: linear-gradient(90deg, #ef4444, #dc2626);"></div></div><span class="grade-percent">1.4%</span></div>
+                        <div class="grade-item"><span class="grade-label">A-</span><div class="grade-bar-wrap"><div class="grade-bar" style="width:3.8%; background: linear-gradient(90deg, #f97316, #ea580c);"></div></div><span class="grade-percent">3.8%</span></div>
+                        <div class="grade-item"><span class="grade-label">B+</span><div class="grade-bar-wrap"><div class="grade-bar" style="width:7.1%; background: linear-gradient(90deg, #eab308, #ca8a04);"></div></div><span class="grade-percent">7.1%</span></div>
+                        <div class="grade-item"><span class="grade-label">B</span><div class="grade-bar-wrap"><div class="grade-bar" style="width:9.8%; background: linear-gradient(90deg, #22c55e, #16a34a);"></div></div><span class="grade-percent">9.8%</span></div>
+                        <div class="grade-item"><span class="grade-label">B-</span><div class="grade-bar-wrap"><div class="grade-bar" style="width:11.5%; background: linear-gradient(90deg, #4ade80, #22c55e);"></div></div><span class="grade-percent">11.5%</span></div>
+                        <div class="grade-item"><span class="grade-label">C+</span><div class="grade-bar-wrap"><div class="grade-bar" style="width:14.5%; background: linear-gradient(90deg, #3b82f6, #2563eb);"></div></div><span class="grade-percent">14.5%</span></div>
+                        <div class="grade-item"><span class="grade-label">C</span><div class="grade-bar-wrap"><div class="grade-bar" style="width:15.8%; background: linear-gradient(90deg, #60a5fa, #3b82f6);"></div></div><span class="grade-percent">15.8%</span></div>
+                        <div class="grade-item"><span class="grade-label">C-</span><div class="grade-bar-wrap"><div class="grade-bar" style="width:14.2%; background: linear-gradient(90deg, #93c5fd, #60a5fa);"></div></div><span class="grade-percent">14.2%</span></div>
+                        <div class="grade-item"><span class="grade-label">D+</span><div class="grade-bar-wrap"><div class="grade-bar" style="width:10.8%; background: linear-gradient(90deg, #a855f7, #9333ea);"></div></div><span class="grade-percent">10.8%</span></div>
+                        <div class="grade-item"><span class="grade-label">D</span><div class="grade-bar-wrap"><div class="grade-bar" style="width:7.5%; background: linear-gradient(90deg, #c084fc, #a855f7);"></div></div><span class="grade-percent">7.5%</span></div>
+                        <div class="grade-item"><span class="grade-label">D-</span><div class="grade-bar-wrap"><div class="grade-bar" style="width:4.8%; background: linear-gradient(90deg, #d8b4fe, #c084fc);"></div></div><span class="grade-percent">4.8%</span></div>
+                        <div class="grade-item"><span class="grade-label">E</span><div class="grade-bar-wrap"><div class="grade-bar" style="width:2.8%; background: linear-gradient(90deg, #cbd5e1, #94a3b8);"></div></div><span class="grade-percent">2.8%</span></div>
+                    </div>
+                </div>
+
+                <!-- County Table -->
+                <div class="card">
+                    <div class="card-title">Top Performing Counties</div>
+                    <table class="county-table">
+                        <thead>
+                            <tr><th>Rank</th><th>County</th><th>Candidates</th><th>Mean Grade</th><th>Pass Rate (C+)</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td class="rank">1</td><td>Nairobi</td><td>115,230</td><td>B</td><td>69.1%</td></tr>
+                            <tr><td class="rank">2</td><td>Kiambu</td><td>101,450</td><td>B-</td><td>65.3%</td></tr>
+                            <tr><td class="rank">3</td><td>Nakuru</td><td>89,120</td><td>B-</td><td>62.5%</td></tr>
+                            <tr><td class="rank">4</td><td>Kisumu</td><td>67,890</td><td>C+</td><td>59.4%</td></tr>
+                            <tr><td class="rank">5</td><td>Mombasa</td><td>56,340</td><td>C+</td><td>56.8%</td></tr>
+                        </tbody>
+                    </table>
+                </div>
             </div>
 
-            <div class="section-title">Grade Distribution</div>
-            <div class="grade-row"><span class="grade-label">A</span><div class="grade-bar-wrap"><div class="grade-bar" style="width:1.4%; background: linear-gradient(90deg, #ef4444, #dc2626);"></div></div><span class="grade-percent">1.4%</span></div>
-            <div class="grade-row"><span class="grade-label">A-</span><div class="grade-bar-wrap"><div class="grade-bar" style="width:3.8%; background: linear-gradient(90deg, #f97316, #ea580c);"></div></div><span class="grade-percent">3.8%</span></div>
-            <div class="grade-row"><span class="grade-label">B+</span><div class="grade-bar-wrap"><div class="grade-bar" style="width:7.1%; background: linear-gradient(90deg, #eab308, #ca8a04);"></div></div><span class="grade-percent">7.1%</span></div>
-            <div class="grade-row"><span class="grade-label">B</span><div class="grade-bar-wrap"><div class="grade-bar" style="width:9.8%; background: linear-gradient(90deg, #22c55e, #16a34a);"></div></div><span class="grade-percent">9.8%</span></div>
-            <div class="grade-row"><span class="grade-label">B-</span><div class="grade-bar-wrap"><div class="grade-bar" style="width:11.5%; background: linear-gradient(90deg, #4ade80, #22c55e);"></div></div><span class="grade-percent">11.5%</span></div>
-            <div class="grade-row"><span class="grade-label">C+</span><div class="grade-bar-wrap"><div class="grade-bar" style="width:14.5%; background: linear-gradient(90deg, #3b82f6, #2563eb);"></div></div><span class="grade-percent">14.5%</span></div>
-            <div class="grade-row"><span class="grade-label">C</span><div class="grade-bar-wrap"><div class="grade-bar" style="width:15.8%; background: linear-gradient(90deg, #60a5fa, #3b82f6);"></div></div><span class="grade-percent">15.8%</span></div>
-            <div class="grade-row"><span class="grade-label">C-</span><div class="grade-bar-wrap"><div class="grade-bar" style="width:14.2%; background: linear-gradient(90deg, #93c5fd, #60a5fa);"></div></div><span class="grade-percent">14.2%</span></div>
-            <div class="grade-row"><span class="grade-label">D+</span><div class="grade-bar-wrap"><div class="grade-bar" style="width:10.8%; background: linear-gradient(90deg, #a855f7, #9333ea);"></div></div><span class="grade-percent">10.8%</span></div>
-            <div class="grade-row"><span class="grade-label">D</span><div class="grade-bar-wrap"><div class="grade-bar" style="width:7.5%; background: linear-gradient(90deg, #c084fc, #a855f7);"></div></div><span class="grade-percent">7.5%</span></div>
-            <div class="grade-row"><span class="grade-label">D-</span><div class="grade-bar-wrap"><div class="grade-bar" style="width:4.8%; background: linear-gradient(90deg, #d8b4fe, #c084fc);"></div></div><span class="grade-percent">4.8%</span></div>
-            <div class="grade-row"><span class="grade-label">E</span><div class="grade-bar-wrap"><div class="grade-bar" style="width:2.8%; background: linear-gradient(90deg, #cbd5e1, #94a3b8);"></div></div><span class="grade-percent">2.8%</span></div>
+            <div>
+                <!-- Subject Performance -->
+                <div class="card" style="margin-bottom: 24px;">
+                    <div class="card-title">Subject Performance</div>
+                    <div class="subject-grid">
+                        <div class="subject-card"><div class="subject-name">Mathematics</div><div class="subject-mean">C</div><div class="subject-trend trend-up">▲ 2.1% vs 2025</div></div>
+                        <div class="subject-card"><div class="subject-name">English</div><div class="subject-mean">B-</div><div class="subject-trend trend-up">▲ 1.8% vs 2025</div></div>
+                        <div class="subject-card"><div class="subject-name">Kiswahili</div><div class="subject-mean">B-</div><div class="subject-trend trend-up">▲ 3.0% vs 2025</div></div>
+                        <div class="subject-card"><div class="subject-name">Biology</div><div class="subject-mean">C+</div><div class="subject-trend trend-down">▼ 0.7% vs 2025</div></div>
+                        <div class="subject-card"><div class="subject-name">Chemistry</div><div class="subject-mean">C</div><div class="subject-trend trend-up">▲ 1.2% vs 2025</div></div>
+                        <div class="subject-card"><div class="subject-name">Physics</div><div class="subject-mean">C</div><div class="subject-trend trend-down">▼ 0.5% vs 2025</div></div>
+                    </div>
+                </div>
 
-            <div class="section-title" style="margin-top:28px;">Top Performing Counties</div>
-            <table class="county-table">
-                <thead>
-                    <tr><th>Rank</th><th>County</th><th>Candidates</th><th>Mean Grade</th><th>Pass Rate (C+)</th></tr>
-                </thead>
-                <tbody>
-                    <tr><td class="rank">1</td><td>Nairobi</td><td>115,230</td><td>B</td><td>69.1%</td></tr>
-                    <tr><td class="rank">2</td><td>Kiambu</td><td>101,450</td><td>B-</td><td>65.3%</td></tr>
-                    <tr><td class="rank">3</td><td>Nakuru</td><td>89,120</td><td>B-</td><td>62.5%</td></tr>
-                    <tr><td class="rank">4</td><td>Kisumu</td><td>67,890</td><td>C+</td><td>59.4%</td></tr>
-                    <tr><td class="rank">5</td><td>Mombasa</td><td>56,340</td><td>C+</td><td>56.8%</td></tr>
-                </tbody>
-            </table>
-
-            <div class="section-title">Subject Performance (National Mean)</div>
-            <div class="subject-grid">
-                <div class="subject-card"><div class="subject-name">Mathematics</div><div class="subject-mean">C</div><div class="subject-trend trend-up">▲ 2.1% vs 2025</div></div>
-                <div class="subject-card"><div class="subject-name">English</div><div class="subject-mean">B-</div><div class="subject-trend trend-up">▲ 1.8% vs 2025</div></div>
-                <div class="subject-card"><div class="subject-name">Kiswahili</div><div class="subject-mean">B-</div><div class="subject-trend trend-up">▲ 3.0% vs 2025</div></div>
-                <div class="subject-card"><div class="subject-name">Biology</div><div class="subject-mean">C+</div><div class="subject-trend trend-down">▼ 0.7% vs 2025</div></div>
-                <div class="subject-card"><div class="subject-name">Chemistry</div><div class="subject-mean">C</div><div class="subject-trend trend-up">▲ 1.2% vs 2025</div></div>
-                <div class="subject-card"><div class="subject-name">Physics</div><div class="subject-mean">C</div><div class="subject-trend trend-down">▼ 0.5% vs 2025</div></div>
-            </div>
-
-            <div class="section-title">Gender Performance Comparison</div>
-            <div class="gender-grid">
-                <div class="gender-card"><div class="gender-label">Male Candidates</div><div class="gender-value">C+</div><div class="gender-sub">648,120 candidates · 51.2% pass rate</div></div>
-                <div class="gender-card"><div class="gender-label">Female Candidates</div><div class="gender-value">C+</div><div class="gender-sub">637,310 candidates · 49.8% pass rate</div></div>
+                <!-- Gender Performance -->
+                <div class="card">
+                    <div class="card-title">Gender Performance</div>
+                    <div class="gender-grid">
+                        <div class="gender-card"><div class="gender-label">Male Candidates</div><div class="gender-value">C+</div><div class="gender-sub">648,120 candidates · 51.2% pass rate</div></div>
+                        <div class="gender-card"><div class="gender-label">Female Candidates</div><div class="gender-value">C+</div><div class="gender-sub">637,310 candidates · 49.8% pass rate</div></div>
+                    </div>
+                </div>
             </div>
         </div>
 
-        <div class="cta-wrap">
+        <!-- CTA -->
+        <div class="cta-section">
             <button class="btn-check" id="openFormBtn">Check Your Results</button>
         </div>
     </div>
@@ -584,14 +977,13 @@
             Ensure you have at least Ksh 10 airtime balance. Results are delivered via SMS within 30 seconds.<br>
             For help, dial 0722 200 000 (KNEC Support).
         </div>
-        <div style="margin-top: 24px;">
+        <div style="margin-top: 28px;">
             <button class="btn-secondary" id="backFromDialBtn">← Back to Dashboard</button>
         </div>
     </div>
 </div>
 
 <script>
-    // Simple view switching logic
     const dashboardView = document.getElementById('dashboardView');
     const formView = document.getElementById('formView');
     const dialView = document.getElementById('dialView');
@@ -609,7 +1001,6 @@
         }, 300);
     });
 
-    // Enable/Disable Get Results button based on checkbox
     const privacyCheck = document.getElementById('privacyCheck');
     const getResultsBtn = document.getElementById('getResultsBtn');
     
@@ -633,15 +1024,14 @@
         }, 300);
     });
 
-    // Copy code functionality
     document.getElementById('copyCodeBtn').addEventListener('click', () => {
         navigator.clipboard.writeText('*200*55#').then(() => {
             const btn = document.getElementById('copyCodeBtn');
             const originalText = btn.innerHTML;
             btn.innerHTML = '✅ Copied!';
-            btn.style.background = '#dcfce7';
-            btn.style.color = '#166534';
-            btn.style.borderColor = '#86efac';
+            btn.style.background = 'rgba(74, 222, 128, 0.2)';
+            btn.style.color = '#4ade80';
+            btn.style.borderColor = 'rgba(74, 222, 128, 0.3)';
             setTimeout(() => {
                 btn.innerHTML = originalText;
                 btn.style.background = '';
@@ -651,7 +1041,6 @@
         });
     });
 
-    // Fallback logo handler
     document.getElementById('knecLogo').addEventListener('error', function() {
         this.style.display = 'none';
         document.getElementById('logoFallback').style.display = 'flex';
